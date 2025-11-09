@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <title>宝宝宝藏 · 图片展示与上传</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: "微软雅黑", sans-serif;
+      background: linear-gradient(135deg, #e0f7ff, #f9f9ff);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* 顶部图片展示 */
+    .banner {
+      width: 100%;
+      max-width: 800px;
+      height: 250px;
+      background: url("../img/12.png") no-repeat center/cover;
+      border-radius: 20px;
+      margin-top: 30px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.2);
+    }
+
+    /* 标题与按钮 */
+    .content {
+      text-align: center;
+      margin: 40px 0;
+    }
+
+    .content h1 {
+      font-size: 2em;
+      margin-bottom: 10px;
+      color: #222;
+    }
+
+    .content p {
+      font-size: 1.2em;
+      color: #666;
+      margin-bottom: 30px;
+    }
+
+    .btn {
+      background: linear-gradient(45deg, #007bff, #00bfff);
+      color: #fff;
+      border: none;
+      padding: 12px 30px;
+      border-radius: 30px;
+      font-size: 1.1em;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+
+    .btn:hover {
+      transform: scale(1.05);
+      background: linear-gradient(45deg, #0056b3, #0099cc);
+    }
+
+    /* 上传区标题 */
+    .upload-title {
+      margin-top: 50px;
+      font-size: 1.5em;
+      font-weight: bold;
+    }
+
+    /* 上传网格 */
+    .photo-grid {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin: 30px 0 60px 0;
+      flex-wrap: wrap;
+    }
+
+    .photo-cell {
+      width: 150px;
+      height: 150px;
+      border: 2px dashed #aaa;
+      border-radius: 15px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      background-color: #fafafa;
+      position: relative;
+      overflow: hidden;
+      transition: 0.3s;
+    }
+
+    .photo-cell:hover {
+      border-color: #007bff;
+      background-color: #eef6ff;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    .photo-cell img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .photo-cell span {
+      color: #777;
+      font-size: 0.95em;
+      text-align: center;
+      padding: 10px;
+    }
+
+    .remove-btn {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(0,0,0,0.5);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 22px;
+      height: 22px;
+      font-size: 14px;
+      line-height: 20px;
+      cursor: pointer;
+      display: none;
+    }
+
+    .photo-cell:hover .remove-btn {
+      display: block;
+    }
+
+  </style>
+</head>
+
+<body>
+  <!-- 顶部展示图片 -->
+  <div class="banner"></div>
+
+  <!-- 文字与跳转按钮 -->
+  <div class="content">
+    <h1>第一页<br />宝宝宝藏 · 精彩图片展示</h1>
+    <p>发现更多优质内容，点击下方进入</p>
+   
+  </div>
+
+  <!-- 上传区域 -->
+  <div class="upload-title">📸 上传你的评论</div>
+  <div class="photo-grid" id="photoGrid"></div>
+
+  <script>
+    const photoGrid = document.getElementById('photoGrid');
+    const totalCells = 3; // 三个方格
+
+    for (let i = 0; i < totalCells; i++) {
+      const cell = document.createElement('div');
+      cell.className = 'photo-cell';
+      cell.innerHTML = `
+        <span>点击上传第 ${i + 1} 张照片</span>
+        <input type="file" accept="image/*" name="photo${i}">
+      `;
+      photoGrid.appendChild(cell);
+
+      const input = cell.querySelector('input');
+      const span = cell.querySelector('span');
+
+      // 点击格子上传
+      cell.addEventListener('click', () => input.click());
+
+      // 监听上传文件
+      input.addEventListener('change', function () {
+        const file = this.files[0];
+        if (file) {
+          const reader = new FileReader();
+          reader.onload = function (e) {
+            cell.innerHTML = `
+              <img src="${e.target.result}" alt="photo">
+              <button type="button" class="remove-btn">×</button>
+            `;
+            const removeBtn = cell.querySelector('.remove-btn');
+            removeBtn.onclick = () => {
+              cell.innerHTML = `<span>点击上传第 ${i + 1} 张照片</span><input type="file" accept="image/*" name="photo${i}">`;
+              const newInput = cell.querySelector('input');
+              newInput.addEventListener('change', arguments.callee);
+              cell.addEventListener('click', () => newInput.click());
+            };
+          };
+          reader.readAsDataURL(file);
+        }
+      });
+    }
+  </script>
+  <div  class="content">
+	  <p>全部上传完，点击提交</p>
+	  <button class="btn" onclick="window.location.href='next.html'">立即进入</button>
+  </div>
+</body>
+</html>
